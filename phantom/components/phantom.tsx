@@ -432,7 +432,9 @@ export default function Phantom() {
               <span>
                 KOJI Intelligence
                 <small>
-                  {config.ai ? "Connected & ready" : "AI configuration needed"}
+                  {config.ai
+                    ? "Provider configured"
+                    : "AI configuration needed"}
                 </small>
               </span>
               <SlidersHorizontal size={15} />

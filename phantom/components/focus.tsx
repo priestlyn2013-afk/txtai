@@ -94,7 +94,8 @@ export function Focus() {
     [objective, setObjective] = useState(""),
     [taskId, setTaskId] = useState(""),
     [now, setNow] = useState(Date.now()),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
   const active = items.find(
       (x) =>
         x.kind === "focus_sessions" && activeStatuses.includes(x.data.status),
@@ -119,6 +120,7 @@ export function Focus() {
   }, []);
   async function action(action: string) {
     setBusy(true);
+    setError("");
     try {
       await act("focus", {
         action,
@@ -139,7 +141,11 @@ export function Focus() {
         toast(
           "Session saved. Only focused work time counts toward learning minutes; breaks are excluded.",
         );
-    } catch {
+    } catch (error) {
+      setError(
+        (error as Error).message ||
+          "The timer could not be updated. Please try again.",
+      );
     } finally {
       setBusy(false);
     }
@@ -157,6 +163,11 @@ export function Focus() {
             "panel timer-panel " + (phase === "break" ? "break-phase" : "")
           }
         >
+          {error && (
+            <div className="error-banner" role="alert">
+              {error}
+            </div>
+          )}
           <Badge color={active?.data.status === "running" ? "green" : "purple"}>
             {!active
               ? "READY WHEN YOU ARE"

@@ -505,7 +505,7 @@ export function Tutor() {
                 className="text-link"
                 onClick={() => go("academy")}
               >
-                Need to solve a 3×3? Open the practical Academy →
+                Build a skill step by step · Open the Academy →
               </button>
               <label className="check-label">
                 <input

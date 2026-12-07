@@ -18,6 +18,7 @@ import {
 } from "@/lib/domain";
 import { focusActionSchema, startFocus, transitionFocus } from "@/lib/focus";
 import { practicalCubeCourse } from "@/lib/practical-course";
+import { allowedWriteOrigin } from "@/lib/request-origin";
 import {
   cloudConfigured,
   context,
@@ -44,11 +45,12 @@ async function body(req: NextRequest) {
   return req.json();
 }
 function safeWrite(req: NextRequest) {
-  const origin = req.headers.get("origin");
   if (
-    origin &&
-    new URL(origin).host !== req.headers.get("host") &&
-    new URL(origin).host !== new URL(req.url).host
+    !allowedWriteOrigin(
+      req.headers.get("origin"),
+      req.headers.get("host"),
+      req.url,
+    )
   )
     throw new Unauthorized("Cross-origin requests are not allowed.");
 }

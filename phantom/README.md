@@ -194,6 +194,21 @@ Copy `.env.example` to `.env.local`. Keep real credentials out of Git.
 
 No credentials were supplied or stored during the build. Configured status means **a key is present**, not that a provider call has succeeded. Live TTS/language model billing and provider data retention apply. This sandbox's outbound network restrictions also prevent calling OpenAI/Supabase even if arbitrary hosts are entered; deploy in an environment that can reach the services.
 
+### Enable real KOJI responses and live voice
+
+1. Use an OpenAI API project with billing/credit and permission to use the configured text and speech models. A ChatGPT subscription does not itself provide API credit.
+2. On your own computer/server, create `phantom/.env.local` from `.env.example`; on a managed host use its **server environment/secrets** settings. Set `OPENAI_API_KEY` privately. Never paste it into chat, commit it, or use a `NEXT_PUBLIC_` variable for it.
+3. Keep the default `OPENAI_MODEL=gpt-4.1-mini`, `OPENAI_TTS_MODEL=gpt-4o-mini-tts`, and `OPENAI_TTS_VOICE=onyx`, or choose supported models available to your project. The live voice is instructed to be deep, restrained, slow and almost monotone; it is not a clone of the selected recorded introduction.
+4. Restart the server after changing secrets. For a deployed production build, rebuild/redeploy as required by your host. The server must have outbound HTTPS access to the API provider; this Arena sandbox currently cannot reach OpenAI. A key alone cannot remove that network restriction.
+5. Open **KOJI AI Tutor**, send a real question and verify a complete response. Enable **spoken replies** using the speaker control (or **Speak KOJI’s replies** in Voice studio). The microphone provides optional browser-supported dictation and requires microphone permission; typing always remains available. Browser speech fallback is not the AI reasoning service.
+6. Try “Teach me to make a budget, one step at a time.” The configured instructions guide one demonstration/attempt/feedback loop and await the learner’s result before advancing. Rubik’s cube teaching is just one example. These are provider instructions, not a claim that live pedagogical quality has been verified here.
+
+Supabase is **not required to turn on chat or voice** in a persistent local Node deployment. It is the separate account/database service needed for authenticated cross-device sync and ephemeral/serverless deployments. Provider usage is billed separately. Validate real text and speech requests before calling the integration connected.
+
+### Reverse-proxy timer fix
+
+A reproduced preview request with an external Origin and an internal Host previously returned HTTP 401 before it could start the timer. Write-origin validation now accepts the explicit canonical `APP_URL` and the exact current Arena preview origin derived from server-provided sandbox identity. Other preview hosts and spoofed forwarded-host headers do not gain authorization. Set `APP_URL` to the public HTTPS origin on non-Arena deployments. Timer failures also remain visible inline rather than only in a toast. Session ownership checks still apply.
+
 ## 6. Deployment
 
 ### Persistent Node host / container
@@ -220,6 +235,7 @@ npm run start -- --port 3000  # separate terminal, keep running
 npm test
 npm run test:browser
 npm run test:practical
+npm run test:preview          # Arena proxy-header reproduction and timer error/retry
 npm run test:design           # identity, saved ring updates, honest charts, 320–1440px
 npm run test:cycle            # actual one-minute work + one-minute break (~2 minutes)
 ```
@@ -231,12 +247,13 @@ npm run test:cycle            # actual one-minute work + one-minute break (~2 mi
 - TypeScript: passed.
 - Optimized Next.js production build: passed.
 - `npm audit` (including development dependencies): zero reported vulnerabilities at verification time. Dependencies were upgraded after the initial audit found outdated Next.js/PostCSS and Zod releases.
-- 26 domain/HTTP/worker tests: passed. Coverage includes scoring, required answers, mastery evidence gating, spaced repetition, accurate timestamp timing, retrieval authorization, input validation, note CRUD, persistence across requests, cross-user read/write denial, protected assessment evidence, document validation, source/CSRF checks, explicit unconfigured AI errors, idempotent lesson completion, habit check-ins, practical course import, stale-checkpoint invalidation, concurrent timer changes, phase scheduling, impossible cube rejection and verified solutions for real scrambles.
+- 28 domain/HTTP/worker/origin tests: passed. Coverage includes scoring, required answers, mastery evidence gating, spaced repetition, accurate timestamp timing, retrieval authorization, input validation, note CRUD, persistence across requests, cross-user read/write denial, protected assessment evidence, document validation, source/CSRF checks, explicit unconfigured AI errors, idempotent lesson completion, habit check-ins, practical course import, stale-checkpoint invalidation, concurrent timer changes, phase scheduling, impossible cube rejection and verified solutions for real scrambles.
 - Real headless Chromium workflows: passed note creation/search/edit/refresh persistence; real PDF upload and text extraction; actual assessment submission and feedback; flashcard review; timer pause/reload/resume/finish; unconfigured-AI question preservation; mobile layout checks for every module and drawer navigation; no page runtime errors.
 - Reference-led design browser suite: original identity assets load, objective ring changes after a real checklist update and survives reload, seven-day chart starts empty, dashboard/focus/academy fit 320/360/390/430/768/1024/1440px, and the mobile timer start control is above the floating navigation. Desktop/mobile screenshots inspected; all-module mobile/tablet overflow checks also passed.
 - Database restart persistence checked separately using the same session cookie (foundation release).
 - Practical browser suite: wrong/right checkpoint feedback, saved lesson resume, video/transcript persistence and opt-in player loading, clipboard JSON course round trip, real browser-worker solving and move navigation, preserved example labels, chat attachment isolation, practical mode, editable dictation/opt-in auto-send, and mobile practical layouts.
 - Voice UI tests use **stubbed speech recognition and synthesis** to verify wiring; that is not a test of real microphone capture or audible voice quality. The selected AI-generated introduction is checked as an actual served audio asset.
+- Preview-origin timer regression: a real API start/countdown/pause/reload/resume/finish passes through a simulated reverse proxy that translates request headers. An injected failure remains visible inline and retry works. Foreign Origin requests remain rejected even when forwarded-host is spoofed. This supplements local browser tests; it does not pretend to be a test of the user’s own browser.
 - Actual real-time browser cycle: one minute of work → automatic break while on another page → pause/reload/resume break → one-minute break completion → saved exactly 60 work seconds. Work does not silently restart. This test uses real server deadlines, not a shortened production timer or a fake success indicator.
 
 **Not executed:** Supabase registration/login/logout/email recovery/verification, live PostgreSQL migration/RLS enforcement, cross-device cloud sync, OpenAI chat/generation/TTS requests, actual microphone capture, OS speech output, PWA installation or human accessibility audit. Their absence is not counted as a passing test. The cloud integration needs a real credentialed staging project.

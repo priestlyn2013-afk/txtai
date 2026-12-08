@@ -1,0 +1,44 @@
+{
+  "name": "phantom",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack --hostname 0.0.0.0",
+    "build": "next build --webpack",
+    "start": "next start --hostname 0.0.0.0",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "tsx --test tests/domain.test.ts tests/practical.test.ts tests/cube.test.ts",
+    "test:browser": "node tests/browser.mjs",
+    "format": "prettier --write app components lib tests",
+    "test:practical": "node tests/practical-browser.mjs",
+    "test:cycle": "node tests/focus-cycle.mjs",
+    "test:design": "node tests/design-browser.mjs",
+    "test:preview": "node tests/preview-focus.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.7.0",
+    "@supabase/supabase-js": "^2.57.0",
+    "lucide-react": "^0.468.0",
+    "next": "^16.5.0",
+    "openai": "^6.0.0",
+    "pdf-parse": "^1.1.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "@sparticuz/chromium": "^158.0.0",
+    "@types/node": "^22.0.0",
+    "@types/pdf-parse": "^1.1.4",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
